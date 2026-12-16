@@ -78,6 +78,7 @@ No GitHub remote or live deployment is configured in this workspace yet. Before 
 1. Create a GitHub repository and push this source without .env files, uploads, or credentials.
 2. Provision production MySQL 8 and a least-privilege API user; import database/schema.sql.
 3. Deploy the Express API and React frontend. Configure production DB_*, DB_SSL/DB_SSL_CA, JWT_SECRET, CLIENT_ORIGIN, and VITE_API_URL in the hosting dashboards.
+   For Vercel, the repository-root vercel.json builds the React app from client/ and rewrites SPA routes; keep Root Directory as the repository root. If setting Root Directory to client, client/vercel.json provides the SPA rewrite. Set VITE_API_URL to the deployed Express API URL.
 4. Use HTTPS and secure-cookie-compatible frontend/API hostnames. Store uploaded CVs on persistent private storage; the current handler writes to server/uploads, which requires a persistent private disk or private object storage on ephemeral hosts.
 5. Run the Postman workflows against the deployed URLs. Verify role permissions, seeker/employer/admin flows, and mobile/tablet/desktop layouts.
 6. Add actual repository/frontend/API URLs, screenshots, Postman run evidence, and final presentation notes here.
