@@ -1,0 +1,27 @@
+name: JobConnect CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install and build React client
+        run: |
+          npm ci --prefix client
+          npm run build --prefix client
+
+      - name: Install and check Express API syntax
+        run: |
+          npm ci --prefix server
+          find server/src -type f -name '*.js' -print0 | xargs -0 -n1 node --check

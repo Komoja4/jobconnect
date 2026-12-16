@@ -1,0 +1,5 @@
+const jwt=require('jsonwebtoken');
+function authenticate(req,res,next){const token=req.cookies?.jobconnect_token||req.get('authorization')?.replace(/^Bearer\s+/i,'');if(!token)return res.status(401).json({message:'Sign in to continue.'});try{req.user=jwt.verify(token,process.env.JWT_SECRET);next();}catch{return res.status(401).json({message:'Your session has expired. Please sign in again.'});}}
+function authorize(...roles){return(req,res,next)=>{if(!req.user)return res.status(401).json({message:'Sign in to continue.'});if(!roles.includes(req.user.role))return res.status(403).json({message:'You do not have permission to do that.'});next();};}
+function csrfProtection(req,res,next){if(['GET','HEAD','OPTIONS'].includes(req.method)||!req.cookies?.jobconnect_token||req.get('authorization'))return next();const cookie=req.cookies.jobconnect_csrf;const header=req.get('x-csrf-token');if(!cookie||!header||cookie.length!==header.length||!require('crypto').timingSafeEqual(Buffer.from(cookie),Buffer.from(header)))return res.status(403).json({message:'Refresh the page and try again.'});next();}
+module.exports={authenticate,authorize,csrfProtection};

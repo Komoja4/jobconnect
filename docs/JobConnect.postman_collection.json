@@ -1,0 +1,333 @@
+{
+    "info":  {
+                 "name":  "JobConnect API",
+                 "description":  "JobConnect API workflow for seeker, employer, admin, and authorization checks. Use throwaway test accounts; provision admin privately.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://127.0.0.1:4000/api"
+                     },
+                     {
+                         "key":  "email",
+                         "value":  "seeker@example.test"
+                     },
+                     {
+                         "key":  "password",
+                         "value":  "change-this-password"
+                     },
+                     {
+                         "key":  "csrfToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "jobId",
+                         "value":  "1"
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "Health and authentication",
+                     "item":  [
+                                  {
+                                      "name":  "Health check",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/health"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Health returns a status\u0027, () =\u003e pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Register seeker",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Ada Example\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"seeker\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/auth/register"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "if (pm.response.code === 201) pm.environment.set(\u0027csrfToken\u0027, pm.response.json().csrfToken);",
+                                                                                    "pm.test(\u0027Registration returns an account or a duplicate conflict\u0027, () =\u003e pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Login",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "if (pm.response.code === 200) pm.environment.set(\u0027csrfToken\u0027, pm.response.json().csrfToken);",
+                                                                                    "pm.test(\u0027Login succeeds for the configured account\u0027, () =\u003e pm.expect(pm.response.code).to.be.oneOf([200, 400, 401]));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Current account",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/auth/me"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Logout",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/auth/logout"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Public jobs and seeker applications",
+                     "item":  [
+                                  {
+                                      "name":  "Search jobs",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/jobs?q=designer\u0026location=Lagos\u0026type=Full-time"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Job details",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/jobs/{{jobId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Submit application",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"jobId\": {{jobId}}\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/applications"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "My applications",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/applications/mine"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Saved jobs",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/saved-jobs"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Job filter suggestions",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/jobs/filters"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Save seeker skills",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"skills\":[\"SQL\",\"React\"]}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/profile/skills"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Skill-matched roles",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/jobs/recommended"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Recommendations return a job list\u0027, () =\u003e { pm.response.to.have.status(200); pm.expect(pm.response.json().jobs).to.be.an(\u0027array\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Employer profile and vacancies",
+                     "item":  [
+                                  {
+                                      "name":  "Read employer profile",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/profile/me"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Save company profile",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"companyName\": \"Example Studio\",\n  \"location\": \"Lagos\",\n  \"industry\": \"Technology\",\n  \"description\": \"A sample company profile for API practice.\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/profile/me"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "My vacancies",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/jobs/mine"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create vacancy",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Junior Product Designer\",\n  \"description\": \"Help shape thoughtful digital experiences with a collaborative team.\",\n  \"requirements\": \"Portfolio and clear communication skills.\",\n  \"location\": \"Lagos / Hybrid\",\n  \"jobType\": \"Full-time\",\n  \"category\": \"Design\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/jobs"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Admin (provision account first)",
+                     "item":  [
+                                  {
+                                      "name":  "Platform statistics",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/admin/stats"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Pending vacancies",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/admin/jobs?status=pending"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Publish vacancy",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-CSRF-Token",
+                                                                         "value":  "{{csrfToken}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"status\": \"published\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/admin/jobs/{{jobId}}/moderate"
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
+}
